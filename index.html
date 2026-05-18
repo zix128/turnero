@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Turnero Herrera</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module">
+    import { initializeApp } from 'https:                                                    
+    import { getDatabase, ref, set, push, onValue, remove } from 'https://www.gstatic.com/firebasejs/9.0.0/firebase-database.js';
+
+    const firebaseConfig = {
+      apiKey: "TU_API_KEY",
+      authDomain: "tu-proyecto.firebaseapp.com",
+      databaseURL: "https:                              
+      projectId: "tu-proyecto",
+      storageBucket: "tu-proyecto.appspot.com",
+      messagingSenderId: "TU_SENDER_ID",
+      appId: "TU_APP_ID"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const turnosRef = ref(db, 'turnos');
+
+    document.addEventListener('DOMContentLoaded', () => {
+      onValue(turnosRef, (snapshot) => {
+        const lista = document.getElementById('listaTurnos');
+        lista.innerHTML = '';
+        snapshot.forEach((childSnapshot) => {
+          const key = childSnapshot.key;
+          const turno = childSnapshot.val();
+          lista.innerHTML += `<li>${turno} <button onclick="eliminarTurno('${key}')">X</button></li>`;
+        });
+      });
+    });
+
+    window.agregarTurno = () => {
+      const input = document.getElementById('nuevoTurno');
+      push(turnosRef, input.value);
+      input.value = '';
+    };
+
+    window.eliminarTurno = (key) => {
+      remove(ref(db, `turnos/${key}`));
+    };
+  </script>
+</head>
+<body>
+  <h1>Turnos Herrera</h1>
+  <input id="nuevoTurno" placeholder="Agregar turno">
+  <button onclick="agregarTurno()">Agregar</button>
+  <ul id="listaTurnos"></ul>
+</body>
+</html>
